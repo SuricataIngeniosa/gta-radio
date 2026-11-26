@@ -236,7 +236,15 @@ class MainActivity : ComponentActivity() {
                 // Izquierda: logo, íconos y abajo lo que suena; derecha: las emisoras a todo el alto.
                 Column(Modifier.weight(0.42f).fillMaxHeight()) {
                     header(Modifier.fillMaxWidth())
-                    Spacer(Modifier.weight(1f))
+                    // IV y VI: con una emisora del juego puesta, su logo grande entre el título y lo que suena.
+                    val playingHere = stations.firstOrNull { it.id == nowStation }
+                    if (st.bigNowPlaying && playingHere != null)
+                        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(minOf(maxWidth, maxHeight))) {
+                                StationTile(playingHere, library.logos[playingHere.id], enabled = true, selected = false, tappable = false) {}
+                            }
+                        }
+                    else Spacer(Modifier.weight(1f))
                     bottom()
                 }
                 area(Modifier.weight(0.58f).fillMaxHeight())
