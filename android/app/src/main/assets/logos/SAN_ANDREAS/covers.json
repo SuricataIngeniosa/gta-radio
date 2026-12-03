@@ -1,0 +1,69 @@
+{
+  "BOUNCE": {
+    "file": "BOUNCE.png",
+    "aiUpscaled": true,
+    "source": "lámina images/SA/GTASARadiosLogos.png",
+    "original": "497x427",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "CSR": {
+    "file": "CSR.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki CSR1039-GTASA-Logo.png"
+  },
+  "KDST": {
+    "file": "KDST.png",
+    "aiUpscaled": true,
+    "source": "lámina images/SA/GTASARadiosLogos.png",
+    "original": "426x470",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "KJAH": {
+    "file": "KJAH.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki KJAHWest-GTASA-Logo.png"
+  },
+  "KROSE": {
+    "file": "KROSE.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki K-Rose-GTASA-Logo.svg"
+  },
+  "MASTER": {
+    "file": "MASTER.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki MasterSounds983-GTASA-Logo.png"
+  },
+  "PLAYBACK": {
+    "file": "PLAYBACK.png",
+    "aiUpscaled": true,
+    "source": "lámina images/SA/GTASARadiosLogos.png",
+    "original": "513x457",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "RADIOX": {
+    "file": "RADIOX.png",
+    "aiUpscaled": true,
+    "source": "lámina images/SA/GTASARadiosLogos.png",
+    "original": "495x380",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "RLS": {
+    "file": "RLS.png",
+    "aiUpscaled": true,
+    "source": "lámina images/SA/GTASARadiosLogos.png",
+    "original": "464x444",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "SFUR": {
+    "file": "SFUR.png",
+    "aiUpscaled": true,
+    "source": "lámina images/SA/GTASARadiosLogos.png",
+    "original": "495x433",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "WCTR": {
+    "file": "WCTR.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki WCTR-GTASA-Logo.png"
+  }
+}

@@ -241,7 +241,7 @@ class MainActivity : ComponentActivity() {
                     if (st.bigNowPlaying && playingHere != null)
                         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                             Box(Modifier.size(minOf(maxWidth, maxHeight))) {
-                                StationTile(playingHere, library.logos[playingHere.id], enabled = true, selected = false, tappable = false) {}
+                                StationTile(playingHere, library.logos[playingHere.id], enabled = true, selected = false, tappable = false, hd = true) {}
                             }
                         }
                     else Spacer(Modifier.weight(1f))
@@ -457,7 +457,7 @@ class MainActivity : ComponentActivity() {
             if (big > 0.dp || (st.bigNowPlaying && !land && playingHere != null && rows > 2)) Column(Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(gap)) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    playingHere?.let { s -> Box(Modifier.size(big)) { StationTile(s, library.logos[s.id], enabled = true, selected = false, tappable = false) {} } }
+                    playingHere?.let { s -> Box(Modifier.size(big)) { StationTile(s, library.logos[s.id], enabled = true, selected = false, tappable = false, hd = true) {} } }
                 }
                 grid(Modifier.height(maxOf(stripH, boxH - big - gap)).verticalScroll(rememberScrollState()))
             }
@@ -469,10 +469,10 @@ class MainActivity : ComponentActivity() {
     private fun StationTile(
         s: Station, logo: android.net.Uri?, enabled: Boolean, selected: Boolean,
         shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(LocalStyle.current.tileCorner), tappable: Boolean = true,
-        onClick: () -> Unit,
+        hd: Boolean = false, onClick: () -> Unit,
     ) {
         val st = LocalStyle.current
-        val art = rememberArt(s, logo) ?: return
+        val art = rememberArt(s, logo, hd) ?: return
         Column(
             Modifier.alpha(if (enabled) 1f else 0.3f).then(if (tappable) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -662,9 +662,9 @@ class MainActivity : ComponentActivity() {
 
     /** Logo de la emisora: se arma en segundo plano (la primera vez; después sale del caché) y aparece cuando está. */
     @Composable
-    private fun rememberArt(s: Station, logo: android.net.Uri?): androidx.compose.ui.graphics.ImageBitmap? =
-        produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, s.id, logo) {
-            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { Artwork.bitmap(this@MainActivity, s, logo).asImageBitmap() }
+    private fun rememberArt(s: Station, logo: android.net.Uri?, hd: Boolean = false): androidx.compose.ui.graphics.ImageBitmap? =
+        produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, s.id, logo, hd) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { Artwork.bitmap(this@MainActivity, s, logo, hd).asImageBitmap() }
         }.value
 
     /**

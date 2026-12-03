@@ -1,0 +1,59 @@
+{
+  "CHAT": {
+    "file": "CHAT.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki ChatterboxFM-GTAIII-Logo.svg"
+  },
+  "CLASS": {
+    "file": "CLASS.png",
+    "aiUpscaled": true,
+    "source": "textura del juego (images/III/logos/fe_radioN.png, 256 px)",
+    "original": "198x154",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "FLASH": {
+    "file": "FLASH.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki FlashbackFM-GTA3-logo.png"
+  },
+  "GAME": {
+    "file": "GAME.png",
+    "aiUpscaled": true,
+    "source": "textura del juego (images/III/logos/fe_radioN.png, 256 px)",
+    "original": "140x142",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "HEAD": {
+    "file": "HEAD.png",
+    "aiUpscaled": true,
+    "source": "textura del juego (images/III/logos/fe_radioN.png, 256 px)",
+    "original": "222x126",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "KJAH": {
+    "file": "KJAH.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki K-JahRadio-GTAIII-Logo.svg"
+  },
+  "LIPS": {
+    "file": "LIPS.png",
+    "aiUpscaled": true,
+    "source": "textura del juego (images/III/logos/fe_radioN.png, 256 px)",
+    "original": "164x129",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "MSX": {
+    "file": "MSX.png",
+    "aiUpscaled": true,
+    "source": "textura del juego (images/III/logos/fe_radioN.png, 256 px)",
+    "original": "103x145",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "RISE": {
+    "file": "RISE.png",
+    "aiUpscaled": true,
+    "source": "textura del juego (images/III/logos/fe_radioN.png, 256 px)",
+    "original": "247x86",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  }
+}

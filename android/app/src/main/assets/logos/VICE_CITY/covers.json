@@ -1,0 +1,53 @@
+{
+  "EMOTION": {
+    "file": "EMOTION.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki Emotion98.3-GTAVC-Logo.svg"
+  },
+  "ESPANT": {
+    "file": "ESPANT.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki RadioEspantoso-GTAVC-Logo.svg"
+  },
+  "FEVER": {
+    "file": "FEVER.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki Fever105-GTAVC-Logo.png"
+  },
+  "FLASH": {
+    "file": "FLASH.png",
+    "aiUpscaled": true,
+    "source": "lámina images/VC/VC-radio-logos.png",
+    "original": "453x313",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "KCHAT": {
+    "file": "KCHAT.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki KChat-GTAVC-Logo.svg"
+  },
+  "VCPR": {
+    "file": "VCPR.png",
+    "aiUpscaled": true,
+    "source": "lámina images/VC/VC-radio-logos.png",
+    "original": "404x259",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "VROCK": {
+    "file": "VROCK.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki V-Rock-GTAVC-Logo.svg"
+  },
+  "WAVE": {
+    "file": "WAVE.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki Wave103-GTAVC-Logo.svg"
+  },
+  "WILD": {
+    "file": "WILD.png",
+    "aiUpscaled": true,
+    "source": "lámina images/VC/VC-radio-logos.png",
+    "original": "450x336",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  }
+}

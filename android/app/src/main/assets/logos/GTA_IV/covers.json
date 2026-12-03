@@ -1,0 +1,157 @@
+{
+  "BEAT": {
+    "file": "BEAT.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki",
+    "original": "1239x916"
+  },
+  "BROKER": {
+    "file": "BROKER.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x115",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "CLASSICS": {
+    "file": "CLASSICS.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki"
+  },
+  "ELECTRO": {
+    "file": "ELECTRO.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x160",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "FUSION": {
+    "file": "FUSION.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "506x267",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "IF99": {
+    "file": "IF99.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x459",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "INDEP": {
+    "file": "INDEP.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki"
+  },
+  "INTEGRITY": {
+    "file": "INTEGRITY.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x236",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "JAZZ": {
+    "file": "JAZZ.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "428x309",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "JOURNEY": {
+    "file": "JOURNEY.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x250",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "K109": {
+    "file": "K109.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x271",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "LCHC": {
+    "file": "LCHC.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x246",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "LRR": {
+    "file": "LRR.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x388",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "MASSIVEB": {
+    "file": "MASSIVEB.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x500",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "PLR": {
+    "file": "PLR.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x412",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "RAMJAM": {
+    "file": "RAMJAM.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x231",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "SANJUAN": {
+    "file": "SANJUAN.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x341",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "SELFACT": {
+    "file": "SELFACT.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x508",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "TUFFGONG": {
+    "file": "TUFFGONG.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "300x90",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "VCFM": {
+    "file": "VCFM.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "300x265",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "VIBE": {
+    "file": "VIBE.png",
+    "aiUpscaled": false,
+    "source": "gta.wiki",
+    "original": "1516x772"
+  },
+  "VLAD": {
+    "file": "VLAD.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x286",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  },
+  "WKTT": {
+    "file": "WKTT.png",
+    "aiUpscaled": true,
+    "source": "gta.wiki",
+    "original": "500x416",
+    "model": "Upscayl digital-art-4x (tools/ai_upscale_logos.py)"
+  }
+}

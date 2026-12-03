@@ -52,7 +52,7 @@ The app reads no `.cue` files: they are only used on the PC to cut a full statio
 
 Logos: the app already includes them. To override one, put `<SHORTNAME>.png` in the game folder (`FLASH.png`) or `logo.png` in the station folder.
 
-GTA VI covers: 7 are Rockstar's official 1600 px artwork (rockstargames.com/VI/music); the other 18 only exist as small in-game icons, so they were upscaled with AI (Upscayl, `tools/upscale_vi.py`). [`covers.json`](android/app/src/main/assets/logos/GTA_VI/covers.json) says which is which.
+Logo quality: every logo is at least 1024 px on its long side. GTA VI has 7 official 1600 px covers from Rockstar; the rest of the games use the largest original found (game files, gta.wiki, SVG). Logos that only exist small were upscaled with AI (Upscayl: `tools/upscale_vi.py`, `tools/ai_upscale_logos.py`). Each game's `covers.json` in [android/app/src/main/assets/logos](android/app/src/main/assets/logos) says which ones are AI-upscaled and where each comes from.
 
 ## Requirements
 

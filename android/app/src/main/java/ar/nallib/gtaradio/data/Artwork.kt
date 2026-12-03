@@ -19,21 +19,34 @@ import java.io.ByteArrayOutputStream
  */
 object Artwork {
     private const val SIZE = 512
-    /** Portadas grandes (las oficiales de GTA VI son de 1600 px): se arman a 1024 para que el logo grande se vea nítido. */
+    /** Portada grande (IV y VI con una emisora puesta): se arma a 1024, sólo para la que se muestra (4 MB cada una). */
     private const val BIG = 1024
     // Bitmap listo (para la pantalla, sin pasar por PNG) y PNG (para la sesión de medios / Android Auto), por separado.
     private val bitmaps = java.util.concurrent.ConcurrentHashMap<Pair<String, Uri?>, Bitmap>()
     private val pngs = java.util.concurrent.ConcurrentHashMap<Pair<String, Uri?>, ByteArray>()
 
-    fun bitmap(context: Context, station: Station, logo: Uri?): Bitmap = bitmaps.getOrPut(station.id to logo) {
-        val src = logo?.let { uri -> runCatching { context.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it) } }.getOrNull() }
-            ?: bundled(context, station)
+    // Las de 1024: sólo las dos últimas (la que suena y la anterior, mientras anima el cambio).
+    private val big = object : LinkedHashMap<Pair<String, Uri?>, Bitmap>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<String, Uri?>, Bitmap>?) = size > 2
+    }
+
+    /** hd = para mostrarla grande: a 1024 si el logo da para tanto (si no, la misma de 512). */
+    fun bitmap(context: Context, station: Station, logo: Uri?, hd: Boolean = false): Bitmap {
+        if (!hd) return bitmaps.getOrPut(station.id to logo) { build(context, station, logo, SIZE) }
+        synchronized(big) { big[station.id to logo]?.let { return it } }
+        return build(context, station, logo, BIG).also { synchronized(big) { big[station.id to logo] = it } }
+    }
+
+    private fun build(context: Context, station: Station, logo: Uri?, size: Int): Bitmap {
+        val src = logo?.let { uri -> runCatching { decode(size) { context.contentResolver.openInputStream(uri)!! } }.getOrNull() }
+            ?: bundled(context, station, size)
         // Logo cuadrado con fondo propio (sin transparencia y casi cuadrado, como los de la rueda de GTA VI): ocupa todo el
         // botón; uno rectangular entra entero.
         // GTA V: un poco más chico, para que entre en el círculo de la rueda sin que se corten las esquinas.
-        src?.let {
+        return src?.let {
             val square = it.width.toFloat() / it.height in 0.85f..1.15f
-            onColor(it, station.color.toInt(), when { !it.hasAlpha() && square -> 1f; station.game == Game.GTA_V -> 0.7f; else -> 0.82f })
+            onColor(it, station.color.toInt(), when { !it.hasAlpha() && square -> 1f; station.game == Game.GTA_V -> 0.7f; else -> 0.82f },
+                if (maxOf(it.width, it.height) >= 800) size else SIZE)
         }
             ?: generated(context, station)
     }
@@ -42,15 +55,27 @@ object Artwork {
         ByteArrayOutputStream().also { bitmap(context, station, logo).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
 
-    private fun bundled(context: Context, station: Station): Bitmap? = runCatching {
+    private fun bundled(context: Context, station: Station, size: Int): Bitmap? = runCatching {
         val stem = station.fileName.substringBeforeLast('.')
         listOf("jpg", "png").firstNotNullOfOrNull { ext ->
-            runCatching { context.assets.open("logos/${station.game.name}/$stem.$ext").use { BitmapFactory.decodeStream(it) } }.getOrNull()
+            runCatching { decode(size) { context.assets.open("logos/${station.game.name}/$stem.$ext") } }.getOrNull()
         }
     }.getOrNull()
 
-    private fun onColor(src: Bitmap, background: Int, fill: Float): Bitmap {
-        val size = if (minOf(src.width, src.height) >= BIG) BIG else SIZE
+    /**
+     * Decodifica a la mitad, cuarta parte... mientras el lado largo siga en al menos 1,5 veces el lienzo: la portada de
+     * 1600 px para un botón de 512 se lee a 800 (un cuarto de los píxeles, mucho más rápido) y sigue viéndose nítida.
+     */
+    private fun decode(size: Int, open: () -> java.io.InputStream): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        open().use { BitmapFactory.decodeStream(it, null, bounds) }
+        val long = maxOf(bounds.outWidth, bounds.outHeight)
+        var sample = 1
+        while (long / (sample * 2) >= size * 3 / 2) sample *= 2
+        return open().use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
+    }
+
+    private fun onColor(src: Bitmap, background: Int, fill: Float, size: Int): Bitmap {
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         c.drawColor(background)
