@@ -14,11 +14,13 @@ import java.io.ByteArrayOutputStream
 
 /**
  * Portada de cada emisora, centrada sobre el color de la emisora: la imagen que el usuario puso junto al .mp3
- * (FLASH.png, etc.) si existe; si no, el logo incluido en la app (assets/logos/<JUEGO>/<ARCHIVO>.png); y si
+ * (FLASH.png, etc.) si existe; si no, el incluido en la app (assets/logos/<JUEGO>/<ARCHIVO>.jpg, portada oficial, o .png); y si
  * tampoco hay, una tarjeta con el color y el nombre de la emisora.
  */
 object Artwork {
     private const val SIZE = 512
+    /** Portadas grandes (las oficiales de GTA VI son de 1600 px): se arman a 1024 para que el logo grande se vea nítido. */
+    private const val BIG = 1024
     // Bitmap listo (para la pantalla, sin pasar por PNG) y PNG (para la sesión de medios / Android Auto), por separado.
     private val bitmaps = java.util.concurrent.ConcurrentHashMap<Pair<String, Uri?>, Bitmap>()
     private val pngs = java.util.concurrent.ConcurrentHashMap<Pair<String, Uri?>, ByteArray>()
@@ -42,17 +44,20 @@ object Artwork {
 
     private fun bundled(context: Context, station: Station): Bitmap? = runCatching {
         val stem = station.fileName.substringBeforeLast('.')
-        context.assets.open("logos/${station.game.name}/$stem.png").use { BitmapFactory.decodeStream(it) }
+        listOf("jpg", "png").firstNotNullOfOrNull { ext ->
+            runCatching { context.assets.open("logos/${station.game.name}/$stem.$ext").use { BitmapFactory.decodeStream(it) } }.getOrNull()
+        }
     }.getOrNull()
 
     private fun onColor(src: Bitmap, background: Int, fill: Float): Bitmap {
-        val out = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+        val size = if (minOf(src.width, src.height) >= BIG) BIG else SIZE
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         c.drawColor(background)
-        val scale = if (fill >= 1f) maxOf(SIZE.toFloat() / src.width, SIZE.toFloat() / src.height)
-            else minOf(SIZE * fill / src.width, SIZE * fill / src.height)
+        val scale = if (fill >= 1f) maxOf(size.toFloat() / src.width, size.toFloat() / src.height)
+            else minOf(size * fill / src.width, size * fill / src.height)
         val w = src.width * scale; val h = src.height * scale
-        c.drawBitmap(src, Rect(0, 0, src.width, src.height), RectF((SIZE - w) / 2, (SIZE - h) / 2, (SIZE + w) / 2, (SIZE + h) / 2),
+        c.drawBitmap(src, Rect(0, 0, src.width, src.height), RectF((size - w) / 2, (size - h) / 2, (size + w) / 2, (size + h) / 2),
             Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
         return out
     }

@@ -422,9 +422,7 @@ class MainActivity : ComponentActivity() {
         }
         val ivPortrait = st.layout == StationLayout.PANEL && !land
         BoxWithConstraints(modifier, contentAlignment = if (ivPortrait) Alignment.BottomCenter else Alignment.Center) {
-            // Las secretas van al final, en la última celda, con al menos un hueco entre ellas y las demás.
-            val (secret, regular) = stations.partition { it.secret }
-            val n = (regular.size + if (secret.isEmpty()) 0 else secret.size + 1).coerceAtLeast(1)
+            val n = stations.size.coerceAtLeast(1)
             val gap = 8.dp
             fun tileFor(c: Int): androidx.compose.ui.unit.Dp {
                 val r = (n + c - 1) / c
@@ -433,25 +431,13 @@ class MainActivity : ComponentActivity() {
             val cols = if (ivPortrait) 4 else (1..n).maxBy { tileFor(it) }
             val tile = tileFor(cols)
             val rows = (n + cols - 1) / cols
-            val prefs = remember { Prefs(this@MainActivity) }
-            var unlocked by remember { mutableStateOf(setOf<String>()) }
-            var guessing by remember { mutableStateOf<Station?>(null) }
-            guessing?.let { s ->
-                SecretDialog(s, onDismiss = { guessing = null }) {
-                    prefs.unlock(s); unlocked = unlocked + s.id; guessing = null
-                    if (s.id in found) play(s)
-                }
-            }
-            val cells: List<Station?> = regular + List(rows * cols - regular.size - secret.size) { null } + secret
+            val cells: List<Station?> = stations + List(rows * cols - stations.size) { null }
             val grid = @Composable { m: Modifier ->
                 Column(m, verticalArrangement = Arrangement.spacedBy(gap)) {
                     cells.chunked(cols).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                             row.forEach { s ->
                                 if (s == null) Spacer(Modifier.width(tile))
-                                else if (s.id !in unlocked && !prefs.isUnlocked(s)) Box(Modifier.width(tile)) {
-                                    SecretTile(s) { guessing = s }
-                                }
                                 else Box(Modifier.width(tile)) {
                                     StationTile(s, library.logos[s.id], enabled = s.id in found, selected = s.id == nowStation) { play(s) }
                                 }
@@ -477,47 +463,6 @@ class MainActivity : ComponentActivity() {
             }
             else grid(Modifier)
         }
-    }
-
-    /** Emisora secreta sin adivinar: un "?" sobre el color de la emisora. */
-    @Composable
-    private fun SecretTile(s: Station, onClick: () -> Unit) {
-        val st = LocalStyle.current
-        val shape = RoundedCornerShape(st.tileCorner)
-        Box(Modifier.aspectRatio(1f).clip(shape).background(Color(s.color.toInt())).then(
-            st.tileOutline?.let { Modifier.border(st.tileOutlineWidth, it, shape) } ?: Modifier).clickable(onClick = onClick),
-            contentAlignment = Alignment.Center) {
-            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("?", color = st.accent, fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (maxWidth * 0.6f).toSp() },
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
-            }
-        }
-    }
-
-    /** Pide el nombre de la emisora secreta; sin distinguir mayúsculas ni espacios de más. */
-    @Composable
-    private fun SecretDialog(s: Station, onDismiss: () -> Unit, onUnlock: () -> Unit) {
-        var text by remember { mutableStateOf("") }
-        var wrong by remember { mutableStateOf(false) }
-        val submit = {
-            val guess = text.trim().lowercase().replace(Regex("\\s+"), " ")
-            if (guess in s.answers.orEmpty()) onUnlock() else wrong = true
-        }
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text(stringResource(R.string.secret_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.secret_prompt))
-                    OutlinedTextField(text, { text = it; wrong = false }, singleLine = true, isError = wrong,
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
-                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { submit() }))
-                    if (wrong) Text(stringResource(R.string.secret_wrong), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            confirmButton = { TextButton(onClick = submit) { Text(stringResource(R.string.secret_enter)) } },
-            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.secret_cancel)) } },
-        )
     }
 
     @Composable

@@ -1,0 +1,170 @@
+{
+  "AFROBANK": {
+    "file": "AFROBANK.jpg",
+    "aiUpscaled": false,
+    "source": "rockstargames.com/VI/music",
+    "original": "1600x1600"
+  },
+  "BACKCOUNTRY": {
+    "file": "BACKCOUNTRY.jpg",
+    "aiUpscaled": false,
+    "source": "rockstargames.com/VI/music",
+    "original": "1600x1600"
+  },
+  "CHAMBER": {
+    "file": "CHAMBER.jpg",
+    "aiUpscaled": false,
+    "source": "rockstargames.com/VI/music",
+    "original": "1600x1600"
+  },
+  "CIRCOLOCO": {
+    "file": "CIRCOLOCO.jpg",
+    "aiUpscaled": false,
+    "source": "rockstargames.com/VI/music",
+    "original": "1600x1600"
+  },
+  "COCOTEO": {
+    "file": "COCOTEO.jpg",
+    "aiUpscaled": false,
+    "source": "rockstargames.com/VI/music",
+    "original": "1600x1600"
+  },
+  "DIRTYSOUTH": {
+    "file": "DIRTYSOUTH.jpg",
+    "aiUpscaled": false,
+    "source": "rockstargames.com/VI/music",
+    "original": "1600x1600"
+  },
+  "EMOTION": {
+    "file": "EMOTION.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "FLASH": {
+    "file": "FLASH.jpg",
+    "aiUpscaled": false,
+    "source": "rockstargames.com/VI/music",
+    "original": "1600x1600"
+  },
+  "GLORIANA": {
+    "file": "GLORIANA.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "HONEY": {
+    "file": "HONEY.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "JAZZ": {
+    "file": "JAZZ.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "KALEIDO": {
+    "file": "KALEIDO.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "LAOLA": {
+    "file": "LAOLA.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "ONU": {
+    "file": "ONU.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "SNIPER": {
+    "file": "SNIPER.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "256x256",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "STOCKYARD": {
+    "file": "STOCKYARD.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "SYMPHONY": {
+    "file": "SYMPHONY.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "THRILLBILLY": {
+    "file": "THRILLBILLY.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "256x256",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "VAULT": {
+    "file": "VAULT.jpg",
+    "aiUpscaled": true,
+    "source": "recorte de una captura del juego (images/VI/capturas)",
+    "original": "598x598",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "VCFM": {
+    "file": "VCFM.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "VCRR": {
+    "file": "VCRR.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "VROCK": {
+    "file": "VROCK.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "WIPE": {
+    "file": "WIPE.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "WKTT": {
+    "file": "WKTT.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  },
+  "WORLDWIDE": {
+    "file": "WORLDWIDE.jpg",
+    "aiUpscaled": true,
+    "source": "gta.wiki (ícono de la rueda de radio del juego)",
+    "original": "217x216",
+    "model": "Upscayl digital-art-4x, 2 pasadas x4, Lanczos a 1600"
+  }
+}

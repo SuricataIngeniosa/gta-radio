@@ -55,9 +55,6 @@ class Prefs(private val context: Context) {
         get() = sp.getString("last_station", null)
         set(v) = sp.edit { putString("last_station", v) }
 
-    /** Emisoras secretas ya adivinadas. */
-    fun isUnlocked(s: Station) = !s.secret || sp.getBoolean("unlocked_${s.id}", false)
-    fun unlock(s: Station) = sp.edit { putBoolean("unlocked_${s.id}", true) }
 
     var liveMode: Boolean
         get() = sp.getBoolean("live", true)

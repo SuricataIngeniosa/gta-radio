@@ -27,14 +27,7 @@ data class Station(
     val host: String?,
     val color: Long,
     val durationMs: Long?,
-    /**
-     * Emisora secreta (The Vault en VI): nombres que la desbloquean (sin mayúsculas). Hasta adivinarla es un "?" en la
-     * última celda de la grilla, abajo a la derecha con un hueco antes, y no aparece en Android Auto ni en anterior/siguiente.
-     */
-    val answers: List<String>? = null,
-) {
-    val secret get() = answers != null
-}
+)
 
 /** Fondo de los botones de Vice City: el rosa del borde (0xFF4FA3) un tono más oscuro y semitransparente, para que resalten los logos. */
 private const val VC_TILE = 0x4D9E2466L // alfa 30 %
@@ -152,13 +145,14 @@ object Stations {
         vi("wipe", "The Wipe", "WIPE", null),
         vi("sniper", "The Sniper of La Perle", "SNIPER", null),
         vi("thrillbilly", "Thrillbilly Mud Club Radio", "THRILLBILLY", null),
-        vi("vault", "The Vault Radio", "VAULT", "DJ Pretzel", answers = listOf("vault", "the vault", "the vault radio")),
+        // Era secreta (había que adivinar el nombre); ahora está a la vista, pero sigue última.
+        vi("vault", "The Vault Radio", "VAULT", "DJ Pretzel"),
     )
     // Fondo transparente: los logos de SA flotan sobre la ilustración.
     private fun sa(id: String, name: String, file: String, host: String?) = Station("sa_$id", Game.SAN_ANDREAS, name, "$file.mp3", host, 0x00000000, null)
     private fun iv(id: String, name: String, file: String, host: String?) = Station("iv_$id", Game.GTA_IV, name, "$file.mp3", host, 0xD90F1924, null)
     private fun v(id: String, name: String, file: String, host: String?) = Station("v_$id", Game.GTA_V, name, "$file.mp3", host, 0xE6101010, null)
-    private fun vi(id: String, name: String, file: String, host: String?, answers: List<String>? = null) = Station("vi_$id", Game.GTA_VI, name, "$file.mp3", host, 0x26FFFFFF, null, answers)
+    private fun vi(id: String, name: String, file: String, host: String?) = Station("vi_$id", Game.GTA_VI, name, "$file.mp3", host, 0x26FFFFFF, null)
     private val byId = all.associateBy { it.id }
     operator fun get(id: String?) = byId[id]
     fun of(game: Game) = all.filter { it.game == game }

@@ -22,7 +22,8 @@ MAP = {
                "AfroBankFM": "AFROBANK", "RadioOnU": "ONU", "FlashFM": "FLASH", "Emotion983": "EMOTION", "ViceCityFM": "VCFM", "VRock": "VROCK",
                "TheChamber1066": "CHAMBER", "BackCountryRadio": "BACKCOUNTRY", "GlorianaBluesRadio": "GLORIANA", "StockyardFM": "STOCKYARD",
                "CircoLocoRecordsRadio": "CIRCOLOCO", "WorldWideFM": "WORLDWIDE", "KaleidoscopeFM": "KALEIDO", "LeonidaJazzRadio": "JAZZ",
-               "SymphonyFM": "SYMPHONY", "WKTTTalkRadio": "WKTT", "TheWipe": "WIPE", "TheVaultRadio": "VAULT"},
+               "SymphonyFM": "SYMPHONY", "WKTTTalkRadio": "WKTT", "TheWipe": "WIPE", "TheVaultRadio": "VAULT",
+               "TheSniperOfLaPerle": "SNIPER", "ThrillbillyMudClubRadio": "THRILLBILLY"},
 }
 # Logos oscuros que se pierden sobre el fondo del botón: llevan un contorno blanco alrededor de toda la silueta.
 WHITE_OUTLINE = {("GTA_IV", "LRR"), ("GTA_IV", "JAZZ"), ("GTA_IV", "LCHC"), ("GTA_IV", "PLR")}
@@ -49,11 +50,18 @@ for game, m in MAP.items():
         stem = m.get(key)
         if not stem:
             print(f"  (sin emisora en la app: {f.name})"); continue
+        if (out / game / f"{stem}.jpg").exists():
+            # Portada oficial (images/VI/covers, rockstargames.com/VI/music) copiada tal cual: el logo chico no se usa.
+            done.add(stem); continue
         if f.suffix == ".svg":
             im = Image.open(io.BytesIO(cairosvg.svg2png(url=str(f), output_width=512))).convert("RGBA")
         else:
             im = Image.open(f)
             im = im.convert("RGBA") if im.mode in ("RGBA", "LA", "P") else im.convert("RGB")
+        if game == "GTA_VI" and im.mode == "RGBA" and sum(v >= 250 for v in im.getchannel("A").getdata()) > 0.97 * im.width * im.height:
+            # Portada cuadrada con el contorno semitransparente (Sniper, Thrillbilly): sin alfa, para que ocupe todo el botón
+            # como las demás de VI en vez de achicarse con un borde.
+            im = im.convert("RGB")
         if im.mode == "RGBA" and im.getbbox():
             im = im.crop(im.getchannel("A").getbbox() or im.getbbox())
         if game == "GTA_IV" and im.mode == "RGB" and max(im.getpixel((1, 1))) < 30:

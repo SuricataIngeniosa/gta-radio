@@ -96,7 +96,7 @@ class RadioPlaybackService : MediaLibraryService() {
 
     /** Emisoras con carpeta del juego dado (por defecto, el de la pantalla). */
     private fun available(g: ar.nallib.gtaradio.data.Game = prefs.game): List<Station> =
-        Stations.of(g).filter { prefs.isUnlocked(it) && !libraryFor(g).tracks[it.id].isNullOrEmpty() }
+        Stations.of(g).filter { !libraryFor(g).tracks[it.id].isNullOrEmpty() }
 
     /** Anterior/siguiente recorren las emisoras del juego de lo que suena (o el de la pantalla si no suena nada). */
     private fun dialGame() = currentStation()?.game ?: prefs.game
