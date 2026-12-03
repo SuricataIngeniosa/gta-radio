@@ -39,19 +39,28 @@ class RadioPlaybackService : MediaLibraryService() {
     private lateinit var player: ExoPlayer
     private lateinit var prefs: Prefs
     private val scope = MainScope()
+    /** Cuándo se pidió la última emisora (para el log de cuánto tarda en sonar; adb logcat -s GtaRadioTiming). */
+    private var tuneStart = 0L
     // Biblioteca de cada juego (recorrer las carpetas es lento): se rehace sólo si cambió la carpeta de ese juego.
     private val libraries = mutableMapOf<ar.nallib.gtaradio.data.Game, Pair<String, Library>>()
 
     override fun onCreate() {
         super.onCreate()
         prefs = Prefs(this)
+        prefs.dropOldDurations()
         player = ExoPlayer.Builder(this)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .build()
         player.repeatMode = Player.REPEAT_MODE_ALL // la emisora da la vuelta y sigue
         player.addListener(object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) { if (!isPlaying) savePosition() }
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (!isPlaying) savePosition()
+                else if (tuneStart > 0) {
+                    android.util.Log.d(TAG, "${currentStation()?.id}: suena a los ${android.os.SystemClock.elapsedRealtime() - tuneStart} ms (${player.mediaItemCount} temas)")
+                    tuneStart = 0
+                }
+            }
         })
         session = MediaLibrarySession.Builder(this, StationSwitchingPlayer(player, ::switchStation, ::stationCount), Callback()).build()
         getSharedPreferences("gtaradio", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(gameListener)
@@ -91,7 +100,32 @@ class RadioPlaybackService : MediaLibraryService() {
     private fun libraryFor(g: ar.nallib.gtaradio.data.Game): Library {
         val key = "${prefs.folderOf(g)}"
         libraries[g]?.takeIf { it.first == key }?.let { return it.second }
-        return prefs.resolveFiles(g).also { libraries[g] = key to it }
+        return prefs.resolveFiles(g).also { libraries[g] = key to it; warm(g, it) }
+    }
+
+    /**
+     * Prepara en segundo plano lo que sintonizar necesita la primera vez, para todas las emisoras del juego: la portada
+     * (armarla desde la de 1600 px tarda ~0,4 s) y, en vivo, la duración de cada tema (abrir los 80 archivos de una
+     * emisora antes de que suene). Queda en memoria y las duraciones, guardadas.
+     */
+    private fun warm(g: ar.nallib.gtaradio.data.Game, lib: Library) {
+        scope.launch(Dispatchers.Default) {
+            for (s in Stations.of(g)) if (!lib.tracks[s.id].isNullOrEmpty()) artUri(s, lib.logos[s.id])
+            if (prefs.liveMode) withContext(Dispatchers.IO) {
+                for (s in Stations.of(g)) lib.tracks[s.id]?.forEach { durationOf(s, it) }
+            }
+        }
+    }
+
+    /** URI de la portada de la emisora (ArtProvider): la misma para todos sus temas. Se puede pedir desde cualquier hilo. */
+    private val artUris = java.util.concurrent.ConcurrentHashMap<Pair<String, Uri?>, Uri>()
+    private fun artUri(s: Station, logo: Uri?): Uri =
+        artUris.getOrPut(s.id to logo) { ArtProvider.uriFor(this, s.id, Artwork.png(this, s, logo)) }
+
+    /** La cola de la emisora, armada fuera del hilo principal (la portada puede tener que armarse si no se precalentó). */
+    private suspend fun queue(s: Station, tracks: List<Track>): List<MediaItem> {
+        val logo = libraryFor(s.game).logos[s.id]
+        return withContext(Dispatchers.Default) { val art = artUri(s, logo); tracks.mapIndexed { i, t -> trackItem(s, t, i, art) } }
     }
 
     /** Emisoras con carpeta del juego dado (por defecto, el de la pantalla). */
@@ -104,12 +138,12 @@ class RadioPlaybackService : MediaLibraryService() {
     private fun stationCount() = available(dialGame()).size
 
     /** Duración de un tema: medida una vez del archivo y guardada (clave = archivo). */
-    private fun durationOf(s: Station, uri: Uri): Long = prefs.measuredDuration(s.id, uri) ?: runCatching {
+    private fun durationOf(s: Station, t: Track): Long = prefs.measuredDuration(s.id, t) ?: runCatching {
         android.media.MediaMetadataRetriever().run {
-            try { setDataSource(this@RadioPlaybackService, uri); extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() }
+            try { setDataSource(this@RadioPlaybackService, t.uri); extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() }
             finally { release() }
         }
-    }.getOrNull()?.takeIf { it > 0 }?.also { prefs.saveDuration(s.id, uri, it) } ?: 0L
+    }.getOrNull()?.takeIf { it > 0 }?.also { prefs.saveDuration(s.id, t, it) } ?: 0L
 
     /**
      * Dónde arranca la emisora: en vivo, según el reloj (la emisora "siguió sonando": la hora módulo la duración total,
@@ -117,16 +151,14 @@ class RadioPlaybackService : MediaLibraryService() {
      */
     private suspend fun startFor(s: Station, tracks: List<Track>): Pair<Int, Long> {
         if (!prefs.liveMode) return prefs.position(s.id).let { (i, ms) -> if (i in tracks.indices) i to ms else 0 to 0L }
-        val durs = withContext(Dispatchers.IO) { tracks.map { durationOf(s, it.uri) } }
+        val durs = withContext(Dispatchers.IO) { tracks.map { durationOf(s, it) } }
         val total = durs.sum().takeIf { it > 0 } ?: return 0 to 0L
         var t = System.currentTimeMillis() % total
         durs.forEachIndexed { i, d -> if (t < d) return i to t; t -= d }
         return 0 to 0L
     }
 
-    private fun items(s: Station, tracks: List<Track>) = tracks.mapIndexed { i, t -> trackItem(s, t, i) }
-
-    private fun trackItem(s: Station, t: Track, i: Int): MediaItem {
+    private fun trackItem(s: Station, t: Track, i: Int, art: Uri): MediaItem {
         // Canción: su título y artista. Comentario, tanda o intro: el nombre de la radio y el locutor.
         val title = if (t.isSong) t.title else s.name
         val artist = if (t.isSong) t.artist else s.host
@@ -134,7 +166,8 @@ class RadioPlaybackService : MediaLibraryService() {
             .setTitle(title).setDisplayTitle(title).setArtist(artist)
             // Android Auto muestra el subtítulo (DISPLAY_SUBTITLE) antes que el artista: tiene que ser el artista.
             .setAlbumTitle(s.name).setStation(s.name).setSubtitle(artist)
-            .setArtworkData(Artwork.png(this, s, libraryFor(s.game).logos[s.id]), MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+            // URI y no bytes: con bytes, Media3 decodifica una portada por tema de la cola en cada cambio (ver ArtProvider).
+            .setArtworkUri(art)
             .setIsBrowsable(false).setIsPlayable(true)
             .setMediaType(if (t.isSong) MediaMetadata.MEDIA_TYPE_MUSIC else MediaMetadata.MEDIA_TYPE_RADIO_STATION)
             .build()
@@ -144,7 +177,7 @@ class RadioPlaybackService : MediaLibraryService() {
     /** Ítem de la grilla (una emisora): sin URI; al elegirlo se arma la cola con sus temas. */
     private fun stationItem(s: Station) = MediaItem.Builder().setMediaId(s.id).setMediaMetadata(
         MediaMetadata.Builder().setTitle(s.name).setDisplayTitle(s.name).setArtist(s.host).setStation(s.name)
-            .setArtworkData(Artwork.png(this, s, libraryFor(s.game).logos[s.id]), MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+            .setArtworkUri(artUri(s, libraryFor(s.game).logos[s.id]))
             .setIsBrowsable(false).setIsPlayable(true).setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION).build()
     ).build()
 
@@ -152,6 +185,7 @@ class RadioPlaybackService : MediaLibraryService() {
     private fun switchStation(delta: Int) {
         val stations = available(dialGame())
         if (stations.size < 2) return
+        tuneStart = android.os.SystemClock.elapsedRealtime()
         savePosition()
         val cur = stations.indexOfFirst { it.id == currentStation()?.id }.coerceAtLeast(0)
         val next = stations[((cur + delta) % stations.size + stations.size) % stations.size]
@@ -159,7 +193,9 @@ class RadioPlaybackService : MediaLibraryService() {
         prefs.lastStation = next.id
         scope.launch {
             val (i, ms) = startFor(next, tracks)
-            player.setMediaItems(items(next, tracks), i, ms)
+            android.util.Log.d(TAG, "${next.id}: posición en ${android.os.SystemClock.elapsedRealtime() - tuneStart} ms")
+            player.setMediaItems(queue(next, tracks), i, ms)
+            android.util.Log.d(TAG, "${next.id}: cola cargada en ${android.os.SystemClock.elapsedRealtime() - tuneStart} ms")
             player.prepare()
             player.play()
         }
@@ -204,12 +240,14 @@ class RadioPlaybackService : MediaLibraryService() {
             val s = Stations[wanted]?.takeIf { !libraryFor(it.game).tracks[it.id].isNullOrEmpty() } ?: available().firstOrNull()
             val tracks = s?.let { libraryFor(it.game).tracks[it.id] }
             if (s == null || tracks.isNullOrEmpty()) return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(emptyList(), 0, 0))
+            tuneStart = android.os.SystemClock.elapsedRealtime()
             savePosition()
             prefs.lastStation = s.id
             val f = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
             scope.launch {
                 val (i, ms) = startFor(s, tracks)
-                f.set(MediaSession.MediaItemsWithStartPosition(items(s, tracks), i, ms))
+                android.util.Log.d(TAG, "${s.id}: posición en ${android.os.SystemClock.elapsedRealtime() - tuneStart} ms")
+                f.set(MediaSession.MediaItemsWithStartPosition(queue(s, tracks), i, ms))
             }
             return f
         }
@@ -219,7 +257,9 @@ class RadioPlaybackService : MediaLibraryService() {
         ): ListenableFuture<MutableList<MediaItem>> {
             val s = mediaItems.firstNotNullOfOrNull { Stations[it.mediaId.substringBefore('#')] }
             val tracks = s?.let { libraryFor(it.game).tracks[it.id] } ?: return Futures.immediateFuture(mutableListOf())
-            return Futures.immediateFuture(items(s, tracks).toMutableList())
+            val f = SettableFuture.create<MutableList<MediaItem>>()
+            scope.launch { f.set(queue(s, tracks).toMutableList()) }
+            return f
         }
 
         /** "Play" sin nada cargado (auto, auriculares, pantalla de bloqueo): retoma la última emisora. */
@@ -230,13 +270,14 @@ class RadioPlaybackService : MediaLibraryService() {
             val tracks = s?.let { libraryFor(it.game).tracks[it.id] }
             if (s == null || tracks.isNullOrEmpty()) return Futures.immediateFailedFuture(UnsupportedOperationException("sin emisora"))
             val f = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
-            scope.launch { val (i, ms) = startFor(s, tracks); f.set(MediaSession.MediaItemsWithStartPosition(items(s, tracks), i, ms)) }
+            scope.launch { val (i, ms) = startFor(s, tracks); f.set(MediaSession.MediaItemsWithStartPosition(queue(s, tracks), i, ms)) }
             return f
         }
     }
 
     companion object {
         const val ROOT = "root"
+        private const val TAG = "GtaRadioTiming"
         private const val CONTENT_STYLE_PLAYABLE = "android.media.browse.CONTENT_STYLE_PLAYABLE_HINT"
         private const val CONTENT_STYLE_GRID = 2
     }

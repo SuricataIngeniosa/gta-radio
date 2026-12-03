@@ -51,5 +51,10 @@
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
+        <!-- Portadas de las emisoras como content:// (ver ArtProvider): sólo lectura, para la sesión de medios y Android Auto. -->
+        <provider
+            android:name=".service.ArtProvider"
+            android:authorities="${applicationId}.art"
+            android:exported="true" />
     </application>
 </manifest>

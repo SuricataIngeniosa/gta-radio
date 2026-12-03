@@ -60,11 +60,21 @@ class Prefs(private val context: Context) {
         get() = sp.getBoolean("live", true)
         set(v) = sp.edit { putBoolean("live", v) }
 
-    /** Duración medida del archivo, para las emisoras que no la traen en Stations. */
-    /** La clave incluye el archivo: si se cambia (p. ej. de .mp3 a .flac), se vuelve a medir. */
-    fun measuredDuration(id: String, file: Uri) = sp.getLong(durKey(id, file), 0L).takeIf { it > 0 }
-    fun saveDuration(id: String, file: Uri, ms: Long) = sp.edit { putLong(durKey(id, file), ms) }
-    private fun durKey(id: String, file: Uri) = "dur_${id}_${file.toString().hashCode()}"
+    /**
+     * Duración medida de un tema. La clave incluye el archivo y su tamaño: si se reemplaza aunque se llame igual, se
+     * vuelve a medir. (Antes era sólo el nombre, y el primer corte de Los Santos Rock Radio se quedó con los 155 min
+     * del archivo provisorio de la emisora entera que se llamaba igual: el modo en vivo caía en un tema que no existe
+     * y lo arrancaba de cero.)
+     */
+    fun measuredDuration(id: String, t: Track) = sp.getLong(durKey(id, t), 0L).takeIf { it > 0 }
+    fun saveDuration(id: String, t: Track, ms: Long) = sp.edit { putLong(durKey(id, t), ms) }
+    private fun durKey(id: String, t: Track) = "dur_${id}_${t.uri.toString().hashCode()}_${t.size}"
+
+    /** Una vez: borra las duraciones con la clave vieja (sin tamaño); se vuelven a medir en segundo plano. */
+    fun dropOldDurations() {
+        if (sp.getBoolean("dur_v2", false)) return
+        sp.edit { sp.all.keys.filter { it.startsWith("dur_") }.forEach(::remove); putBoolean("dur_v2", true) }
+    }
 
     /** Posición guardada (modo no en vivo): tema y milisegundo dentro del tema. */
     fun position(id: String): Pair<Int, Long> = sp.getString("at_$id", null)?.split(":")
@@ -86,7 +96,7 @@ class Prefs(private val context: Context) {
         for (d in root.filter { it.dir }) {
             val files = list(tree, d.id)
             val audio = files.filter { !it.dir && it.name.substringAfterLast('.').lowercase() in AUDIO_EXT }
-                .mapNotNull { Track.parse(it.name, docUri(tree, it.id)) }
+                .mapNotNull { Track.parse(it.name, docUri(tree, it.id), it.size) }
                 .sortedBy { it.order }
             if (audio.isEmpty()) continue
             val key = norm(d.name)
@@ -106,7 +116,7 @@ class Prefs(private val context: Context) {
         return Library(tracks, logos)
     }
 
-    private data class Doc(val id: String, val name: String, val dir: Boolean)
+    private data class Doc(val id: String, val name: String, val dir: Boolean, val size: Long = 0)
 
     // Carpeta como archivo (file://, la predefinida) o como árbol del selector (content://, SAF).
     private fun isFile(tree: Uri) = tree.scheme == "file"
@@ -114,15 +124,16 @@ class Prefs(private val context: Context) {
     private fun docUri(tree: Uri, id: String) = if (isFile(tree)) Uri.fromFile(File(id)) else DocumentsContract.buildDocumentUriUsingTree(tree, id)
 
     private fun list(tree: Uri, parentId: String): List<Doc> = if (isFile(tree)) {
-        File(parentId).listFiles()?.map { Doc(it.absolutePath, it.name, it.isDirectory) }.orEmpty()
+        File(parentId).listFiles()?.map { Doc(it.absolutePath, it.name, it.isDirectory, it.length()) }.orEmpty()
     } else runCatching {
         val out = mutableListOf<Doc>()
         context.contentResolver.query(
             DocumentsContract.buildChildDocumentsUriUsingTree(tree, parentId),
             arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                DocumentsContract.Document.COLUMN_MIME_TYPE),
+                DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE),
             null, null, null,
-        )?.use { c -> while (c.moveToNext()) out += Doc(c.getString(0), c.getString(1), c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) }
+        )?.use { c -> while (c.moveToNext()) out += Doc(c.getString(0), c.getString(1), c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR,
+            if (c.isNull(3)) 0 else c.getLong(3)) }
         out
     }.getOrDefault(emptyList())
 
@@ -151,15 +162,15 @@ data class Library(val tracks: Map<String, List<Track>> = emptyMap(), val logos:
  * Un archivo de la emisora: "[orden]_[Emisora]_[Tema / Comentario / Tanda - X]_[Artista / locutor].ext".
  * Lo que no es canción (Comentario, Intro, Tanda...) se muestra como radio + locutor.
  */
-data class Track(val uri: Uri, val order: Int, val station: String, val title: String, val artist: String) {
+data class Track(val uri: Uri, val order: Int, val station: String, val title: String, val artist: String, val size: Long = 0) {
     val isSong get() = !NOT_SONG.containsMatchIn(title)
 
     companion object {
         private val NOT_SONG = Regex("^(comentario|intro|outro|tanda|ad\\b|anuncio|jingle)", RegexOption.IGNORE_CASE)
-        fun parse(name: String, uri: Uri): Track? {
+        fun parse(name: String, uri: Uri, size: Long = 0): Track? {
             val parts = name.substringBeforeLast('.').split('_')
             val order = parts.firstOrNull()?.toIntOrNull() ?: return null
-            return Track(uri, order, parts.getOrElse(1) { "" }, parts.getOrElse(2) { "" }, parts.drop(3).joinToString("_"))
+            return Track(uri, order, parts.getOrElse(1) { "" }, parts.getOrElse(2) { "" }, parts.drop(3).joinToString("_"), size)
         }
     }
 }
